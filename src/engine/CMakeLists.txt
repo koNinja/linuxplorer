@@ -7,7 +7,12 @@ target_compile_definitions(linuxplorer.engine
 	NOMINMAX
 	WIN32_LEAN_AND_MEAN
 	LINUXPLORER_ENGINE_API_IMPLEMENTATION
+	LINUXPLORER_PROJECT_NAME=${PROJECT_NAME}
 	LINUXPLORER_LOGGING_DOMAIN=${LINUXPLORER_LOGGING_DOMAIN}
+	LINUXPLORER_VERSION=${PROJECT_VERSION}
+	LINUXPLORER_CLOUD_PROVIDER_NAME=${LINUXPLORER_CLOUD_PROVIDER_NAME}
+	LINUXPLORER_VENDOR_NAME=${LINUXPLORER_VENDOR_NAME}
+	LINUXPLORER_CLOUD_PROVIDER_NAME=${LINUXPLORER_CLOUD_PROVIDER_NAME}
 )
 target_sources(linuxplorer.engine
 	PUBLIC
@@ -16,6 +21,7 @@ target_sources(linuxplorer.engine
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/execution_context.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/exceptions/abnormal_systems.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/path_helper.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/toast_helper.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/data_range.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/lru_cache.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/cancellation_context.hpp
@@ -37,6 +43,7 @@ target_sources(linuxplorer.engine
 	PRIVATE
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/execution_context.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/path_helper.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/toast_helper.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/operations/io_operations.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/ntfs.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/overlapped.cpp
@@ -57,8 +64,10 @@ target_link_libraries(linuxplorer.engine
 	quill::quill
 	cldapi
 	propsys
+	gdiplus
 	shlwapi
 	OpenSSL::Crypto
 	OpenSSL::SSL
+	unofficial::wintoast::wintoast
 )
 install(TARGETS linuxplorer.engine RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
