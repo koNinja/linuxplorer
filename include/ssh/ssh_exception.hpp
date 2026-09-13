@@ -63,13 +63,13 @@ namespace linuxplorer::ssh {
 		virtual ~libssh2_category() noexcept = default;
 	
 		virtual const char* name() const noexcept override;
-		virtual std::string message(int ev) const override;
+		virtual std::string message(int ev) const noexcept override;
 	};
 
 	class libssh2_sftp_category : public std::error_category {
 	public:
-		virtual const char* name() const noexcept override { return ""; }
-		virtual std::string message(int ev) const noexcept override { return ""; }
+		virtual const char* name() const noexcept override;
+		virtual std::string message(int ev) const noexcept override;
 	};
 
 	class ssh_invalid_operation_exception : public ssh_exception {
