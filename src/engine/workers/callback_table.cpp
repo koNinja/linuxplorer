@@ -79,7 +79,6 @@ namespace linuxplorer::engine::workers {
 
 			{
 				std::unique_lock lock(this->m_cancellable_map_mutex);
-				// might be blocked...
 				this->m_cancellable_operations[win32::get_frn(parameters.get_absolute_placeholder_path())] = operation->get_id();
 			}
 
