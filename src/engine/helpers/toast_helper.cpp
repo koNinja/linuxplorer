@@ -1,10 +1,12 @@
 #include <engine/helpers/toast_helper.hpp>
+#include <engine/exceptions/error_categories.hpp>
 
 #include <filesystem>
+#include <expected>
+#include <vector>
 #include <engine/win32/handle.hpp>
 #include <shlobj_core.h>
 #include <gdiplus.h>
-#include <vector>
 
 #define TO_WSTRING(x)	L#x
 #define WSTRINGIFY(x)	TO_WSTRING(x)
@@ -103,10 +105,10 @@ namespace linuxplorer::engine::helpers {
 				if (::GetDIBits(hdc, icon_info.hbmMask, 0, height, mask_pixels.data(), &bmi, DIB_RGB_COLORS)) {
 					for (size_t i = 0; i < pixels.size(); ++i) {
 						if (mask_pixels[i] & 0x00FFFFFF) {
-							pixels[i] = 0x00000000; // マスク白領域は透明
+							pixels[i] = 0x00000000;
 						}
 						else {
-							pixels[i] |= 0xFF000000; // マスク黒領域は不透明
+							pixels[i] |= 0xFF000000;
 						}
 					}
 				}
@@ -121,7 +123,7 @@ namespace linuxplorer::engine::helpers {
 
 			status = bitmap.LockBits(&rect, Gdiplus::ImageLockModeWrite, PixelFormat32bppARGB, &bmp_data);
 			if (status!= Gdiplus::Status::Ok) {
-				return std::unexpected(std::error_code(status, gdiplus_category()));
+				return std::unexpected(std::error_code(status, exceptions::gdiplus_category()));
 			}
 
 			auto dest = static_cast<std::uint32_t*>(bmp_data.Scan0);
@@ -137,12 +139,12 @@ namespace linuxplorer::engine::helpers {
 
 			std::uint32_t num = 0, size = 0;
 			status = Gdiplus::GetImageEncodersSize(&num, &size);
-			if (size == 0) return std::unexpected(std::error_code(status, gdiplus_category()));;
+			if (size == 0) return std::unexpected(std::error_code(status, exceptions::gdiplus_category()));;
 
 			std::vector<std::byte> bytes_image_codec_info(size);
 			auto image_codec_info = reinterpret_cast<Gdiplus::ImageCodecInfo*>(bytes_image_codec_info.data());
 			status = Gdiplus::GetImageEncoders(num, size, image_codec_info);
-			if (status != Gdiplus::Status::Ok) return std::unexpected(std::error_code(status, gdiplus_category()));
+			if (status != Gdiplus::Status::Ok) return std::unexpected(std::error_code(status, exceptions::gdiplus_category()));
 
 			constexpr const wchar_t* target_mime_type = L"image/png";
 			::CLSID png_clsid;
@@ -155,52 +157,37 @@ namespace linuxplorer::engine::helpers {
 				}
 			}
 			if (!has_clsid_found) {
-				return std::unexpected(std::error_code(Gdiplus::Status::UnknownImageFormat, gdiplus_category()));
+				return std::unexpected(std::error_code(Gdiplus::Status::UnknownImageFormat, exceptions::gdiplus_category()));
 			}
 
 			status = bitmap.Save(save_path.c_str(), &png_clsid, nullptr);
-			if (status != Gdiplus::Status::Ok) return std::unexpected(std::error_code(status, gdiplus_category()));
+			if (status != Gdiplus::Status::Ok) return std::unexpected(std::error_code(status, exceptions::gdiplus_category()));
 
 			return {};
-		}
-
-		bool try_initialize_toast_backend_this_thread() {
-			if (!WinToastLib::WinToast::isCompatible() || WinToastLib::WinToast::instance()->isInitialized()) return false;
-
-			WinToastLib::WinToast::instance()->setAppName(L"Linuxplorer");
-			auto aumi = WinToastLib::WinToast::configureAUMI(
-				WSTRINGIFY(LINUXPLORER_VENDOR_NAME),
-				WSTRINGIFY(LINUXPLORER_PROJECT_NAME),
-				WSTRINGIFY(LINUXPLORER_CLOUD_PROVIDER_NAME),
-				WSTRINGIFY(LINUXPLORER_VERSION)
-			);
-			WinToastLib::WinToast::instance()->setAppUserModelId(aumi);
-
-			return WinToastLib::WinToast::instance()->initialize();
 		}
 
 		std::expected<std::filesystem::path, std::error_code> try_get_image_asset(toast_images image) {
 			constexpr auto image_path_to_extract = L"C:\\Windows\\system32\\imageres.dll";
 			constexpr std::uint16_t icon_size_to_extract = 256;
 
-			auto try_prepare_asset = 
-				[image_path_to_extract, icon_size_to_extract](std::uint32_t icon_index_to_extract, std::filesystem::path filename) -> std::expected<std::pair<win32::unique_file_handle, std::filesystem::path>, std::error_code> {
-				
+			auto try_prepare_asset = [image_path_to_extract, icon_size_to_extract](std::uint32_t icon_index_to_extract, std::filesystem::path filename) -> std::expected<std::pair<win32::unique_file_handle, std::filesystem::path>, std::error_code> {
 				auto temp_path = try_get_temporary_store();
 				if (!temp_path) return std::unexpected(temp_path.error());
 
 				auto image_path = *temp_path / L"Linuxplorer" / filename;
 				::CreateDirectoryW(image_path.parent_path().c_str(), nullptr);
 
-				auto hicon = try_extract_icon(image_path_to_extract, icon_index_to_extract, icon_size_to_extract);
-				if (!hicon) return std::unexpected(hicon.error());
+				if (!::PathFileExistsW(image_path.c_str())) {
+					auto hicon = try_extract_icon(image_path_to_extract, icon_index_to_extract, icon_size_to_extract);
+					if (!hicon) return std::unexpected(hicon.error());
 
-				Gdiplus::GdiplusStartupInput gdiplus_startup_input;
-				::ULONG_PTR gdiplus_token;
-				Gdiplus::GdiplusStartup(&gdiplus_token, &gdiplus_startup_input, nullptr);
-				auto gdiplus_status = try_save_as_png(image_path, *hicon);
-				Gdiplus::GdiplusShutdown(gdiplus_token);
-				if (!gdiplus_status) return std::unexpected(gdiplus_status.error());
+					Gdiplus::GdiplusStartupInput gdiplus_startup_input;
+					::ULONG_PTR gdiplus_token;
+					Gdiplus::GdiplusStartup(&gdiplus_token, &gdiplus_startup_input, nullptr);
+					auto gdiplus_status = try_save_as_png(image_path, *hicon);
+					Gdiplus::GdiplusShutdown(gdiplus_token);
+					if (!gdiplus_status) return std::unexpected(gdiplus_status.error());
+				}
 
 				win32::unique_file_handle result = ::CreateFileW(
 					image_path.c_str(),
@@ -208,7 +195,7 @@ namespace linuxplorer::engine::helpers {
 					FILE_SHARE_READ,
 					nullptr,
 					OPEN_EXISTING,
-					FILE_FLAG_DELETE_ON_CLOSE,
+					0,
 					nullptr
 				);
 				if (!result) return std::unexpected(std::error_code(::GetLastError(), std::system_category()));

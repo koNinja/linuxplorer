@@ -13,6 +13,8 @@
 #include <quill/std/WideString.h>
 #include <quill/sinks/FileSink.h>
 
+#include <engine/helpers/toast_helper.hpp>
+
 #define TO_WSTRING(x)	L#x
 #define WSTRINGIFY(x)	TO_WSTRING(x)
 
@@ -40,12 +42,40 @@ namespace linuxplorer::engine::services {
 	bool has_logger_backend_initialized() {
 		return has_initialized_once;
 	}
+
+	quill::Logger* create_or_get_logger(std::filesystem::path relative_log_path, const std::wstring& logger_name) {
+		auto sink = quill::Frontend::create_or_get_sink<quill::FileSink>(
+			(util::config::configuration_manager::get_log_path() / relative_log_path).string(),
+			[]() {
+				quill::FileSinkConfig cfg;
+				cfg.set_open_mode('w');
+				return cfg;
+			}(),
+			quill::FileEventNotifier{}
+		);
+
+		return quill::Frontend::create_or_get_logger(
+			util::charset::multibyte_wide_compat_helper::convert_wide_to_multibyte(logger_name),
+			std::move(sink)
+		);
+	}
+
+	quill::Logger* profile_runtime::create_or_get_logger(std::filesystem::path log_file_stem) {
+		auto relative_path = std::filesystem::path(this->m_profile.get_name()) / std::format(L"{}_{}.log", log_file_stem.wstring(), this->m_log_file_suffix);
+
+		auto logger_name = std::format(
+			L"{}::{}::{}",
+			WSTRINGIFY(LINUXPLORER_LOGGING_DOMAIN),
+			this->m_profile.get_name(),
+			log_file_stem.wstring()
+		);
+
+		return services::create_or_get_logger(relative_path, logger_name);
+	}
 	
 	profile_runtime::profile_runtime(const util::config::profile& profile) : 
 		m_profile(profile.get_name(), std::filesystem::canonical(profile.get_syncroot()), profile.get_port(), profile.get_credential())
 	{
-		this->m_log_directory = util::config::configuration_manager::get_log_path() / profile.get_name();
-
 		auto now_sec = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
 		std::chrono::zoned_time zt(std::chrono::current_zone(), now_sec);
 		this->m_log_file_suffix = std::format(L"{:%Y_%m_%d_%H_%M_%S_%Z}", zt);
@@ -64,6 +94,7 @@ namespace linuxplorer::engine::services {
 					ec.message(),
 					ec.value()
 				);
+				helpers::show_toast(helpers::toast_images::error, L"Failed to initiate a session for '{}'\nSee the log for details.", this->m_profile.get_name());
 				return;
 			}
 
@@ -76,37 +107,14 @@ namespace linuxplorer::engine::services {
 					ec.message(),
 					ec.value()
 				);
+				helpers::show_toast(helpers::toast_images::error, L"Failed to initiate a session for '{}'\nSee the log for details.", this->m_profile.get_name());
 				return;
 			}
 		}
 		catch (...) {
-			::MessageBoxW(nullptr, L"An unexpected error has occurred in the runtime.", L"Runtime Error", MB_ICONERROR | MB_OK);
+			helpers::show_toast(helpers::toast_images::error, L"Failed to initiate a session for '{}'\nAn unknown error occured.", this->m_profile.get_name());
 			return;
 		}
-	}
-
-	quill::Logger* profile_runtime::create_or_get_logger(std::filesystem::path log_file_stem) {
-		auto sink = quill::Frontend::create_or_get_sink<quill::FileSink>(
-			(this->m_log_directory / std::format(L"{}_{}.log", log_file_stem.wstring(), this->m_log_file_suffix)).string(),
-			[]() {
-				quill::FileSinkConfig cfg;
-				cfg.set_open_mode('w');
-				return cfg;
-			}(),
-			quill::FileEventNotifier{}
-		);
-
-		auto logger_name = std::format(
-			L"{}::{}::{}",
-			WSTRINGIFY(LINUXPLORER_LOGGING_DOMAIN),
-			this->m_profile.get_name(),
-			log_file_stem.wstring()
-		);
-
-		return quill::Frontend::create_or_get_logger(
-			util::charset::multibyte_wide_compat_helper::convert_wide_to_multibyte(logger_name),
-			std::move(sink)
-		);
 	}
 
 	void profile_runtime::start() {
@@ -131,9 +139,11 @@ namespace linuxplorer::engine::services {
 	}
 
 	void profile_runtime::thread_main() {
+		bool succeeded = false;
 		try {
 			this->establish();
 			this->run();
+			succeeded = true;
 		}
 		catch (const ssh::invalid_address_format_exception& e) {
 			LOG_CRITICAL(this->m_logger, "Invalid SSH address format: {}", e.what());
@@ -197,6 +207,9 @@ namespace linuxplorer::engine::services {
 				this->m_profile.get_name()
 			);
 		}
+		if (!succeeded) {
+			helpers::show_toast(helpers::toast_images::error, L"A session for '{}' has been terminated\nSee the log for details.", this->m_profile.get_name());
+		}
 
 		this->cleanup();
 	}
@@ -212,7 +225,7 @@ namespace linuxplorer::engine::services {
 		this->m_ssh_session->authenticate(this->m_profile.get_credential().get_username(), this->m_profile.get_credential().get_password());
 		LOG_INFO(
 			this->m_logger,
-			"Successfully authenticated to SSH server as '{}'.", this->m_profile.get_credential().get_username()
+			"Successfully authenticated to the SSH server as '{}'.", this->m_profile.get_credential().get_username()
 		);
 		
 		this->m_sftp_session.emplace(*this->m_ssh_session);
@@ -274,6 +287,7 @@ namespace linuxplorer::engine::services {
 					exception->what(),
 					std::to_underlying(exception->get_domain())
 				);
+				helpers::show_toast(helpers::toast_images::error, L"A session for '{}' has been terminated\nSee the log for details.", this->m_profile.get_name());
 
 				return;
 			}
@@ -286,6 +300,8 @@ namespace linuxplorer::engine::services {
 					ec.message(),
 					ec.value()
 				);
+				helpers::show_toast(helpers::toast_images::error, L"A session for '{}' has been terminated\nSee the log for details.", this->m_profile.get_name());
+				std::this_thread::sleep_for(std::chrono::milliseconds(10000));
 				return;
 			}
 			default:

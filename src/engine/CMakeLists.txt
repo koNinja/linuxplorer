@@ -19,12 +19,16 @@ target_sources(linuxplorer.engine
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/enginefwd.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/cancellation_map.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/execution_context.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/notification_context.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/exceptions/abnormal_systems.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/exceptions/error_categories.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/path_helper.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/toast_helper.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/data_range.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/lru_cache.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/cancellation_context.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification_handler.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/operations/io_operations.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/requests/io_requests.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/requests/local/local_requests.hpp
@@ -33,6 +37,7 @@ target_sources(linuxplorer.engine
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/requests/result_drain.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/usn/usn_normalizer.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/profile_runtime.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/toast_service.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/handle.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/ntfs.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/overlapped.hpp
@@ -41,13 +46,17 @@ target_sources(linuxplorer.engine
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/operation_executor.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/resilience/session_keepalive.hpp
 	PRIVATE
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/notification_context.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/execution_context.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/path_helper.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/toast_helper.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification_handler.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/operations/io_operations.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/ntfs.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/overlapped.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/profile_runtime.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/toast_service.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/callback_table.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/filesystem_watcher.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/operation_executor.cpp
