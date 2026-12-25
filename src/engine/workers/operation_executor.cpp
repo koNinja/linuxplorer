@@ -1,5 +1,7 @@
 #include <engine/workers/operation_executor.hpp>
 
+#include <engine/helpers/toast_helper.hpp>
+
 #include <quill/LogMacros.h>
 #include <quill/Backend.h>
 #include <quill/std/FilesystemPath.h>
@@ -177,8 +179,11 @@ namespace linuxplorer::engine::workers {
 					case models::requests::request_result::transient_failure:
 						LOG_ERROR(this->m_logger, "Operation #{} has encountered a transient failure at its request.", nullable_task->get_id());
 						// implement retry logic here
+						// and delete this then;
+						nullable_task->transition(models::requests::request_result::permanent_failure);
+
 						need_to_exit_loop = true;
-						[[fallthrough]];
+						break;
 					default:
 						break;
 					}
@@ -204,6 +209,7 @@ namespace linuxplorer::engine::workers {
 				LOG_INFO(this->m_logger, "Operation #{} has been completed successfully.", nullable_task->get_id());
 				break;
 			case models::operations::operation_result::failed:
+				helpers::show_toast(helpers::toast_images::error, L"Operation failed for {}", nullable_task->get_absolute_path().filename().wstring());
 				LOG_ERROR(this->m_logger, "Operation #{} has been failed.", nullable_task->get_id());
 				break;
 			case models::operations::operation_result::cancelled:

@@ -28,6 +28,7 @@
 
 #include <engine/win32/ntfs.hpp>
 #include <engine/models/lru_cache.hpp>
+#include <engine/helpers/toast_helper.hpp>
 
 namespace linuxplorer::engine::workers {
 	static ::HRESULT raise_warning_state(const std::filesystem::path& path, bool has_warning) {
@@ -925,6 +926,7 @@ namespace linuxplorer::engine::workers {
 				else {
 					raise_warning_state(local_placeholder_path, true);
 					LOG_INFO(this->m_logger, "The file or directory '{}' is deemed as orphaned, but its data have not been synchronized.", local_placeholder_path);
+					helpers::show_toast(helpers::toast_images::warning, L"{} no longer exists on the server.\nPlease stash any unsynchronized changes.", local_placeholder_path.filename().wstring());
 				}
 			}
 

@@ -9,7 +9,8 @@ namespace linuxplorer::engine::exceptions {
 		watcher,
 		executor,
 		context,
-		keeper
+		keeper,
+		toast
 	};
 
 	class fatal_runtime_exception : public std::runtime_error {

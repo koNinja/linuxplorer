@@ -7,18 +7,28 @@ target_compile_definitions(linuxplorer.engine
 	NOMINMAX
 	WIN32_LEAN_AND_MEAN
 	LINUXPLORER_ENGINE_API_IMPLEMENTATION
+	LINUXPLORER_PROJECT_NAME=${PROJECT_NAME}
 	LINUXPLORER_LOGGING_DOMAIN=${LINUXPLORER_LOGGING_DOMAIN}
+	LINUXPLORER_VERSION=${PROJECT_VERSION}
+	LINUXPLORER_CLOUD_PROVIDER_NAME=${LINUXPLORER_CLOUD_PROVIDER_NAME}
+	LINUXPLORER_VENDOR_NAME=${LINUXPLORER_VENDOR_NAME}
+	LINUXPLORER_CLOUD_PROVIDER_NAME=${LINUXPLORER_CLOUD_PROVIDER_NAME}
 )
 target_sources(linuxplorer.engine
 	PUBLIC
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/enginefwd.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/cancellation_map.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/execution_context.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/notification_context.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/exceptions/abnormal_systems.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/exceptions/error_categories.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/path_helper.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/toast_helper.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/data_range.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/lru_cache.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/cancellation_context.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification_handler.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/operations/io_operations.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/requests/io_requests.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/requests/local/local_requests.hpp
@@ -27,6 +37,7 @@ target_sources(linuxplorer.engine
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/requests/result_drain.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/usn/usn_normalizer.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/profile_runtime.hpp
+	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/toast_service.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/handle.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/ntfs.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/overlapped.hpp
@@ -35,12 +46,17 @@ target_sources(linuxplorer.engine
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/operation_executor.hpp
 	${LINUXPLORER_INCLUDE_DIR}/${LINUXPLORER_ENGINE_DIR}/resilience/session_keepalive.hpp
 	PRIVATE
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/notification_context.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/contexts/execution_context.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/path_helper.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/helpers/toast_helper.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/notification/notification_handler.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/models/operations/io_operations.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/ntfs.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/win32/overlapped.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/profile_runtime.cpp
+	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/services/toast_service.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/callback_table.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/filesystem_watcher.cpp
 	${LINUXPLORER_SOURCE_DIR}/${LINUXPLORER_ENGINE_DIR}/workers/operation_executor.cpp
@@ -57,8 +73,10 @@ target_link_libraries(linuxplorer.engine
 	quill::quill
 	cldapi
 	propsys
+	gdiplus
 	shlwapi
 	OpenSSL::Crypto
 	OpenSSL::SSL
+	unofficial::wintoast::wintoast
 )
 install(TARGETS linuxplorer.engine RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

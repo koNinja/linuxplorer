@@ -17,6 +17,8 @@ target_link_libraries(${LINUXPLORER_APP_SERVICE_NAME}
 	linuxplorer::engine
 	linuxplorer::util::config
 	nlohmann_json::nlohmann_json
+	linuxplorer::util::charset
+	unofficial::wintoast::wintoast
 )
 install(TARGETS ${LINUXPLORER_APP_SERVICE_NAME}
 	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

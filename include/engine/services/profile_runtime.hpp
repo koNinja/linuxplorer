@@ -26,6 +26,7 @@ namespace linuxplorer::engine::services {
 	bool LINUXPLORER_ENGINE_API has_logger_backend_initialized();
 	bool LINUXPLORER_ENGINE_API try_initialize_logger_backend();
 	bool LINUXPLORER_ENGINE_API try_uninitialize_logger_backend();
+	quill::Logger* create_or_get_logger(std::filesystem::path relative_log_path, const std::wstring& logger_name);
 
 	class LINUXPLORER_ENGINE_API profile_runtime {
 	public:
@@ -34,7 +35,6 @@ namespace linuxplorer::engine::services {
 		quill::Logger* m_logger;
 		quill::Logger* m_executor_logger;
 		quill::Logger* m_watcher_logger;
-		std::filesystem::path m_log_directory;
 		std::wstring m_log_file_suffix;
 
 		util::config::profile m_profile;
